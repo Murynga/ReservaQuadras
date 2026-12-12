@@ -1,6 +1,6 @@
 import 'dotenv/config';
 import { beforeAll, afterAll } from 'vitest';
-// import prisma from '../src/prisma.js';
+import prisma from '../src/prisma.js';
 
 beforeAll(async () => {
   process.env.NODE_ENV = 'test';
@@ -8,5 +8,5 @@ beforeAll(async () => {
 
 afterAll(async () => {
   // Encerra a conexão com o banco para o Vitest não ficar travado no terminal após terminar
-  // await prisma.$disconnect();
+  await prisma.$disconnect();
 });

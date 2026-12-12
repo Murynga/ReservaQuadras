@@ -153,3 +153,4 @@ uploads/*
 .env.*
 .envteste*
 !.env.example
+!.env.test.example
