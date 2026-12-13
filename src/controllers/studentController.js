@@ -1,6 +1,4 @@
-import { PrismaClient } from "@prisma/client";
-
-const prisma = new PrismaClient();
+import * as studentService from '../services/studentService.js';
 
 /**
  * Lista todos os alunos com seus dados de usuário.
@@ -11,19 +9,7 @@ const prisma = new PrismaClient();
  */
 export async function getAll(_req, res, next) {
   try {
-    const data = await prisma.aluno.findMany({
-      include: {
-        usuario: {
-          select: {
-            id: true,
-            nome: true,
-            emailInstitucional: true,
-            role: true,
-            criadoEm: true,
-          },
-        },
-      },
-    });
+    const data = await studentService.listStudents();
     res.status(200).json({ success: true, data, total: data.length });
   } catch (error) {
     next(error);
@@ -39,26 +25,7 @@ export async function getAll(_req, res, next) {
  */
 export async function getById(req, res, next) {
   try {
-    const data = await prisma.aluno.findUnique({
-      where: { usuarioId: Number(req.params.id) },
-      include: {
-        usuario: {
-          select: {
-            id: true,
-            nome: true,
-            emailInstitucional: true,
-            role: true,
-            criadoEm: true,
-          },
-        },
-        reservas: true,
-      },
-    });
-
-    if (!data) {
-      return res.status(404).json({ success: false, message: "Aluno não encontrado" });
-    }
-
+    const data = await studentService.getStudentById(req.params.id);
     res.status(200).json({ success: true, data });
   } catch (error) {
     next(error);
@@ -74,33 +41,7 @@ export async function getById(req, res, next) {
  */
 export async function create(req, res, next) {
   try {
-    const { nome, emailInstitucional, senha, curso, numMatricula } = req.body;
-
-    const data = await prisma.aluno.create({
-      data: {
-        curso,
-        numMatricula,
-        usuario: {
-          create: {
-            nome,
-            emailInstitucional,
-            senha, // lembre-se de aplicar hash (bcrypt) antes de salvar
-            role: "ALUNO",
-          },
-        },
-      },
-      include: {
-        usuario: {
-          select: {
-            id: true,
-            nome: true,
-            emailInstitucional: true,
-            role: true,
-            criadoEm: true,
-          },
-        },
-      },
-    });
+    const data = await studentService.registerStudent(req.body);
 
     res.status(201).json({
       success: true,
@@ -121,37 +62,7 @@ export async function create(req, res, next) {
  */
 export async function update(req, res, next) {
   try {
-    const { nome, emailInstitucional, senha, curso, numMatricula } = req.body;
-
-    const data = await prisma.aluno.update({
-      where: { usuarioId: Number(req.params.id) },
-      data: {
-        ...(curso && { curso }),
-        ...(numMatricula && { numMatricula }),
-        ...(nome || emailInstitucional || senha
-          ? {
-              usuario: {
-                update: {
-                  ...(nome && { nome }),
-                  ...(emailInstitucional && { emailInstitucional }),
-                  ...(senha && { senha }),
-                },
-              },
-            }
-          : {}),
-      },
-      include: {
-        usuario: {
-          select: {
-            id: true,
-            nome: true,
-            emailInstitucional: true,
-            role: true,
-            criadoEm: true,
-          },
-        },
-      },
-    });
+    const data = await studentService.updateStudent(req.params.id, req.body);
 
     res.status(200).json({
       success: true,
@@ -172,14 +83,7 @@ export async function update(req, res, next) {
  */
 export async function remove(req, res, next) {
   try {
-    const data = await prisma.usuario.delete({
-      where: { id: Number(req.params.id) },
-      select: {
-        id: true,
-        nome: true,
-        emailInstitucional: true,
-      },
-    });
+    const data = await studentService.deleteStudent(req.params.id);
 
     res.status(200).json({
       success: true,

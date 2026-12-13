@@ -1,6 +1,4 @@
-import { PrismaClient } from "@prisma/client";
-
-const prisma = new PrismaClient();
+import * as courtService from '../services/courtService.js';
 
 /**
  * Lista todas as quadras cadastradas.
@@ -11,9 +9,7 @@ const prisma = new PrismaClient();
  */
 export async function getAll(_req, res, next) {
   try {
-    const data = await prisma.quadra.findMany({
-      orderBy: { nome: "asc" },
-    });
+    const data = await courtService.listCourts();
     res.status(200).json({ success: true, data, total: data.length });
   } catch (error) {
     next(error);
@@ -29,15 +25,16 @@ export async function getAll(_req, res, next) {
  */
 export async function getById(req, res, next) {
   try {
-    const data = await prisma.quadra.findUnique({
-      where: { id: Number(req.params.id) },
-      include: { reservas: true },
-    });
+    const data = await courtService.getCourtById(req.params.id);
+    res.status(200).json({ success: true, data });
+  } catch (error) {
+    next(error);
+  }
+}
 
-    if (!data) {
-      return res.status(404).json({ success: false, message: "Quadra não encontrada" });
-    }
-
+export async function getSchedule(req, res, next) {
+  try {
+    const data = await courtService.getCourtSchedule(req.params.id, req.query.data);
     res.status(200).json({ success: true, data });
   } catch (error) {
     next(error);
@@ -53,9 +50,7 @@ export async function getById(req, res, next) {
  */
 export async function create(req, res, next) {
   try {
-    const data = await prisma.quadra.create({
-      data: req.body,
-    });
+    const data = await courtService.createCourt(req.body, req.file);
     res.status(201).json({
       success: true,
       message: "Quadra criada com sucesso",
@@ -75,10 +70,7 @@ export async function create(req, res, next) {
  */
 export async function update(req, res, next) {
   try {
-    const data = await prisma.quadra.update({
-      where: { id: Number(req.params.id) },
-      data: req.body,
-    });
+    const data = await courtService.updateCourt(req.params.id, req.body, req.file);
     res.status(200).json({
       success: true,
       message: "Quadra atualizada com sucesso",
@@ -98,13 +90,10 @@ export async function update(req, res, next) {
  */
 export async function remove(req, res, next) {
   try {
-    const data = await prisma.quadra.delete({
-      where: { id: Number(req.params.id) },
-    });
+    await courtService.deleteCourt(req.params.id);
     res.status(200).json({
       success: true,
       message: "Quadra removida com sucesso",
-      data,
     });
   } catch (error) {
     next(error);

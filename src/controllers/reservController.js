@@ -1,6 +1,5 @@
-import { PrismaClient } from "@prisma/client";
-
-const prisma = new PrismaClient();
+import prisma from '../prisma.js';
+import * as reserveService from '../services/reserveService.js';
 
 /**
  * Lista todas as reservas (incluindo dados do aluno e da quadra).
@@ -11,17 +10,7 @@ const prisma = new PrismaClient();
  */
 export async function getAll(_req, res, next) {
   try {
-    const data = await prisma.reserva.findMany({
-      include: {
-        aluno: {
-          include: {
-            usuario: { select: { id: true, nome: true, emailInstitucional: true } },
-          },
-        },
-        quadra: true,
-      },
-      orderBy: [{ data: "asc" }, { hora: "asc" }],
-    });
+    const data = await reserveService.listReservations();
     res.status(200).json({ success: true, data, total: data.length });
   } catch (error) {
     next(error);
@@ -37,22 +26,7 @@ export async function getAll(_req, res, next) {
  */
 export async function getById(req, res, next) {
   try {
-    const data = await prisma.reserva.findUnique({
-      where: { id: Number(req.params.id) },
-      include: {
-        aluno: {
-          include: {
-            usuario: { select: { id: true, nome: true, emailInstitucional: true } },
-          },
-        },
-        quadra: true,
-      },
-    });
-
-    if (!data) {
-      return res.status(404).json({ success: false, message: "Reserva não encontrada" });
-    }
-
+    const data = await reserveService.getReservationById(req.params.id, req.user);
     res.status(200).json({ success: true, data });
   } catch (error) {
     next(error);
@@ -68,19 +42,7 @@ export async function getById(req, res, next) {
  */
 export async function create(req, res, next) {
   try {
-    const { idAluno, idQuadra, data: dataReserva, hora, duracao, descricao, qtdParticipantes } = req.body;
-
-    const data = await prisma.reserva.create({
-      data: {
-        idAluno: Number(idAluno),
-        idQuadra: Number(idQuadra),
-        data: new Date(dataReserva),
-        hora,
-        duracao: Number(duracao),
-        descricao,
-        qtdParticipantes: Number(qtdParticipantes),
-      },
-    });
+    const data = await reserveService.createReservation(req.user, req.body);
 
     res.status(201).json({
       success: true,
@@ -101,21 +63,33 @@ export async function create(req, res, next) {
  */
 export async function update(req, res, next) {
   try {
-    const payload = { ...req.body };
-    if (payload.data) payload.data = new Date(payload.data);
-    if (payload.idAluno) payload.idAluno = Number(payload.idAluno);
-    if (payload.idQuadra) payload.idQuadra = Number(payload.idQuadra);
-    if (payload.duracao) payload.duracao = Number(payload.duracao);
-    if (payload.qtdParticipantes) payload.qtdParticipantes = Number(payload.qtdParticipantes);
-
-    const data = await prisma.reserva.update({
-      where: { id: Number(req.params.id) },
-      data: payload,
-    });
+    const data = await reserveService.updateReservation(req.params.id, req.body);
 
     res.status(200).json({
       success: true,
       message: "Reserva atualizada com sucesso",
+      data,
+    });
+  } catch (error) {
+    next(error);
+  }
+}
+
+export async function listMinhas(req, res, next) {
+  try {
+    const data = await reserveService.listStudentReservations(req.user);
+    res.status(200).json({ success: true, data, total: data.length });
+  } catch (error) {
+    next(error);
+  }
+}
+
+export async function cancel(req, res, next) {
+  try {
+    const data = await reserveService.cancelReservation(req.params.id, req.user);
+    res.status(200).json({
+      success: true,
+      message: 'Reserva cancelada com sucesso',
       data,
     });
   } catch (error) {

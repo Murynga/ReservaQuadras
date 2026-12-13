@@ -1,6 +1,5 @@
-import { PrismaClient } from "@prisma/client";
-
-const prisma = new PrismaClient();
+import prisma from '../prisma.js';
+import * as adminService from '../services/adminService.js';
 
 /**
  * Lista todos os administradores com seus dados de usuário.
@@ -11,19 +10,7 @@ const prisma = new PrismaClient();
  */
 export async function getAll(_req, res, next) {
   try {
-    const data = await prisma.admin.findMany({
-      include: {
-        usuario: {
-          select: {
-            id: true,
-            nome: true,
-            emailInstitucional: true,
-            role: true,
-            criadoEm: true,
-          },
-        },
-      },
-    });
+    const data = await adminService.listUsers();
     res.status(200).json({ success: true, data, total: data.length });
   } catch (error) {
     next(error);
@@ -39,25 +26,7 @@ export async function getAll(_req, res, next) {
  */
 export async function getById(req, res, next) {
   try {
-    const data = await prisma.admin.findUnique({
-      where: { usuarioId: Number(req.params.id) },
-      include: {
-        usuario: {
-          select: {
-            id: true,
-            nome: true,
-            emailInstitucional: true,
-            role: true,
-            criadoEm: true,
-          },
-        },
-      },
-    });
-
-    if (!data) {
-      return res.status(404).json({ success: false, message: "Administrador não encontrado" });
-    }
-
+    const data = await adminService.getUserById(req.params.id);
     res.status(200).json({ success: true, data });
   } catch (error) {
     next(error);
@@ -73,31 +42,7 @@ export async function getById(req, res, next) {
  */
 export async function create(req, res, next) {
   try {
-    const { nome, emailInstitucional, senha } = req.body;
-
-    const data = await prisma.admin.create({
-      data: {
-        usuario: {
-          create: {
-            nome,
-            emailInstitucional,
-            senha, // lembre-se de aplicar hash (bcrypt) antes de salvar
-            role: "ADMIN",
-          },
-        },
-      },
-      include: {
-        usuario: {
-          select: {
-            id: true,
-            nome: true,
-            emailInstitucional: true,
-            role: true,
-            criadoEm: true,
-          },
-        },
-      },
-    });
+    const data = await adminService.createAdmin(req.body);
 
     res.status(201).json({
       success: true,
