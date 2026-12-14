@@ -34,7 +34,10 @@ export async function getById(req, res, next) {
 
 export async function getSchedule(req, res, next) {
   try {
-    const data = await courtService.getCourtSchedule(req.params.id, req.query.data);
+    const data = await courtService.getCourtSchedule(
+      req.params.id,
+      req.validated?.query?.data ?? req.query.data,
+    );
     res.status(200).json({ success: true, data });
   } catch (error) {
     next(error);

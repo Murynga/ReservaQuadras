@@ -3,17 +3,35 @@ import { Router } from 'express';
 import * as quadraController from '../controllers/courtController.js';
 import { authenticate, authorize } from '../middlewares/auth.middleware.js';
 import { upload } from '../middlewares/upload.middleware.js';
+import validate from '../middlewares/validate.js';
+import { BadRequestError } from '../errors/AppError.js';
+import { idParamsSchema } from '../schemas/common.js';
+import {
+  atualizarQuadraSchema,
+  criarQuadraSchema,
+  horarioQuadraQuerySchema,
+} from '../schemas/quadraSchemas.js';
 
 const router = Router();
 
-// TODO (task Zod): ligar validate({ body: ... }) nas rotas de escrita
+function exigirCampoOuArquivo(req, _res, next) {
+  if (Object.keys(req.body ?? {}).length === 0 && !req.file) {
+    return next(new BadRequestError('Nenhum dado para atualizar'));
+  }
+  return next();
+}
 
 // Consulta (qualquer usuário autenticado)
 router.get('/', authenticate, quadraController.getAll);
-router.get('/:id', authenticate, quadraController.getById);
+router.get('/:id', authenticate, validate({ params: idParamsSchema }), quadraController.getById);
 
 // Horários livres/ocupados de uma quadra em um dia: GET /quadras/:id/horarios?data=2026-10-20
-router.get('/:id/horarios', authenticate, quadraController.getSchedule);
+router.get(
+  '/:id/horarios',
+  authenticate,
+  validate({ params: idParamsSchema, query: horarioQuadraQuerySchema }),
+  quadraController.getSchedule,
+);
 
 // Gerenciamento (somente admin). "foto" é o campo do upload (multipart/form-data)
 router.post(
@@ -21,6 +39,7 @@ router.post(
   authenticate,
   authorize('ADMIN'),
   upload.single('foto'),
+  validate({ body: criarQuadraSchema }),
   quadraController.create,
 );
 
@@ -29,9 +48,17 @@ router.put(
   authenticate,
   authorize('ADMIN'),
   upload.single('foto'),
+  exigirCampoOuArquivo,
+  validate({ params: idParamsSchema, body: atualizarQuadraSchema }),
   quadraController.update,
 );
 
-router.delete('/:id', authenticate, authorize('ADMIN'), quadraController.remove);
+router.delete(
+  '/:id',
+  authenticate,
+  authorize('ADMIN'),
+  validate({ params: idParamsSchema }),
+  quadraController.remove,
+);
 
 export default router;

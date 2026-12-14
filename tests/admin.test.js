@@ -142,6 +142,19 @@ describe('PUT /usuarios/:id (admin)', () => {
       expect(response.status).toBe(400);
     });
 
+    it('rejeita { nome, role } como tentativa de alterar o role (400)', async () => {
+      const criado = await criarAdmin(admin.auth);
+      const usuario = await prisma.usuario.findUnique({
+        where: { emailInstitucional: criado.body.emailInstitucional },
+      });
+      const response = await request(app)
+        .put(`/usuarios/${usuario.id}`)
+        .set(admin.auth)
+        .send({ nome: 'Nome Atualizado', role: 'ALUNO' });
+
+      expect(response.status).toBe(400);
+    });
+
     it.each([
       { nome: '' },
       { emailInstitucional: 'email-invalido' },
