@@ -1,26 +1,43 @@
-# Pipeline de integração contínua: valida cada pull request e cada push na main.
+# Pipeline de integração contínua para pull requests e pushes na main.
 name: CI - Testes Automatizados
 
-# Gatilhos: quando o workflow é executado.
 on:
   pull_request:
     branches: [main]
   push:
     branches: [main]
 
-# Menor privilégio: o token do workflow só pode ler o repositório.
 permissions:
   contents: read
 
 jobs:
   test:
-    name: Executar testes
+    name: Validar com Node.js ${{ matrix.node-version }}
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        node-version: [22, 24]
 
-    # O banco de testes vem de um secret; nenhuma credencial fica no arquivo.
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: reservaquadras
+          POSTGRES_PASSWORD: reservaquadras
+          POSTGRES_DB: reservaquadras_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U reservaquadras -d reservaquadras_test"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+
     env:
-      DATABASE_URL: ${{ secrets.TEST_DATABASE_URL }}
-      TEST_DATABASE_URL: ${{ secrets.TEST_DATABASE_URL }}
+      DATABASE_URL: postgresql://reservaquadras:reservaquadras@localhost:5432/reservaquadras_test?schema=public
+      DIRECT_URL: postgresql://reservaquadras:reservaquadras@localhost:5432/reservaquadras_test?schema=public
+      TEST_DATABASE_URL: postgresql://reservaquadras:reservaquadras@localhost:5432/reservaquadras_test?schema=public
 
     steps:
       - name: Baixar o código
@@ -29,18 +46,26 @@ jobs:
       - name: Configurar o Node.js
         uses: actions/setup-node@v7
         with:
-          node-version: 26
+          node-version: ${{ matrix.node-version }}
           cache: npm
 
       - name: Instalar dependências
         run: npm ci
 
       - name: Gerar o Prisma Client
-        run: npm run db:generate
+        run: npm run prisma:generate
 
-      - name: Aplicar as migrações no banco de testes
-        run: npm run db:migrate
+      - name: Aplicar as migrações no banco temporário
+        run: npm run prisma:deploy
 
-      # Enquanto a atividade da aula 12 está pendente, roda as regressões e a prática.
-      - name: Executar os testes
-        run: npm run test:pratica
+      - name: Executar ESLint
+        run: npm run lint
+
+      - name: Verificar sintaxe JavaScript
+        run: npm run check
+
+      - name: Verificar tipos
+        run: npx tsc --noEmit
+
+      - name: Executar todos os testes
+        run: npm test
