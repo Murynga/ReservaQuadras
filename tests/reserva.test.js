@@ -68,6 +68,7 @@ function corpoReserva(overrides = {}) {
   };
 }
 
+
 function postReserva(auth, body) {
   const req = request(app).post('/reservas');
   if (auth) req.set(auth);
@@ -91,6 +92,13 @@ function reservaNoBanco(idAluno, overrides = {}) {
 // ---------- POST /reservas ----------
 
 describe('POST /reservas', () => {
+  it('retorna 400 quando não há corpo na requisição', async () => {
+    const response = await request(app)
+      .post('/reservas')
+      .set(alunoA.auth);
+    expect(response.status).toBe(400);
+  });
+
   it('ALUNO cria reserva (201) com status ATIVA', async () => {
     const response = await postReserva(alunoA.auth, corpoReserva());
     expect(response.status).toBe(201);

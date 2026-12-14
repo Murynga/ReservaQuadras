@@ -39,6 +39,13 @@ async function criarAdmin(auth, overrides = {}) {
 }
 
 describe('POST /usuarios/admins', () => {
+  it('retorna 400 quando não há corpo na requisição', async () => {
+    const response = await request(app)
+      .post('/usuarios/admins')
+      .set(admin.auth);
+    expect(response.status).toBe(400);
+  });
+
   it('ADMIN cadastra outro admin (201) sem expor a senha', async () => {
     const { response } = await criarAdmin(admin.auth);
     expect(response.status).toBe(201);

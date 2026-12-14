@@ -182,6 +182,25 @@ describe('POST /quadras', () => {
     expect(salva.foto).toBeTruthy();
   });
 
+  it('arquivo acima do limite retorna 413', async () => {
+    const campos = camposQuadra();
+    const arquivoGrande = Buffer.alloc(5 * 1024 * 1024 + 1);
+    const req = request(app).post('/quadras').set(admin.auth);
+    Object.entries(campos).forEach(([chave, valor]) => req.field(chave, valor));
+    const response = await req.attach('foto', arquivoGrande, 'grande.png');
+
+    expect(response.status).toBe(413);
+  });
+
+  it('campo de upload inesperado retorna 400', async () => {
+    const campos = camposQuadra();
+    const req = request(app).post('/quadras').set(admin.auth);
+    Object.entries(campos).forEach(([chave, valor]) => req.field(chave, valor));
+    const response = await req.attach('arquivo', Buffer.from('teste'), 'teste.png');
+
+    expect(response.status).toBe(400);
+  });
+
   it.each([
     { nome: '' },
     { local: '' },

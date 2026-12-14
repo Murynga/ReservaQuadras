@@ -44,6 +44,11 @@ async function registrar(overrides = {}) {
   return { body, response: await request(app).post(`${BASE}/auth/register`).send(body) };
 }
 describe('POST /auth/register', () => {
+  it('retorna 400 quando não há corpo na requisição', async () => {
+    const response = await request(app).post('/auth/register');
+    expect(response.status).toBe(400);
+  });
+
   it('cadastra um aluno e não devolve a senha', async () => {
     const { response } = await registrar();
     expect(response.status).toBe(201);

@@ -11,6 +11,10 @@ import {
 } from './serviceError.js';
 
 function readReservationInput(input, { partial = false } = {}) {
+  if (!input || typeof input !== 'object' || Array.isArray(input)) {
+    throw badRequest('Dados da reserva incompletos');
+  }
+
   const data = {};
   const fields = ['idQuadra', 'data', 'hora', 'duracao', 'qtdParticipantes', 'descricao'];
 
