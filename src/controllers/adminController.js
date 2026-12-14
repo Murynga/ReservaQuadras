@@ -1,4 +1,3 @@
-import prisma from '../prisma.js';
 import * as adminService from '../services/adminService.js';
 
 /**
@@ -63,17 +62,7 @@ export async function create(req, res, next) {
  */
 export async function update(req, res, next) {
   try {
-    const data = await prisma.usuario.update({
-      where: { id: Number(req.params.id) },
-      data: req.body,
-      select: {
-        id: true,
-        nome: true,
-        emailInstitucional: true,
-        role: true,
-        criadoEm: true,
-      },
-    });
+    const data = await adminService.updateAdmin(req.params.id, req.body);
 
     res.status(200).json({
       success: true,
@@ -94,14 +83,7 @@ export async function update(req, res, next) {
  */
 export async function remove(req, res, next) {
   try {
-    const data = await prisma.usuario.delete({
-      where: { id: Number(req.params.id) },
-      select: {
-        id: true,
-        nome: true,
-        emailInstitucional: true,
-      },
-    });
+    const data = await adminService.removeAdmin(req.params.id, req.user.id);
 
     res.status(200).json({
       success: true,

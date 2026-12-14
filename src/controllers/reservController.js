@@ -1,4 +1,3 @@
-import prisma from '../prisma.js';
 import * as reserveService from '../services/reserveService.js';
 
 /**
@@ -90,29 +89,6 @@ export async function cancel(req, res, next) {
     res.status(200).json({
       success: true,
       message: 'Reserva cancelada com sucesso',
-      data,
-    });
-  } catch (error) {
-    next(error);
-  }
-}
-
-/**
- * Remove uma reserva existente.
- * @param {import("express").Request} req - Requisição HTTP.
- * @param {import("express").Response} res - Resposta HTTP.
- * @param {import("express").NextFunction} next - Encaminhador de erros.
- * @returns {Promise<void>} Resposta de remoção ou encaminhamento de erro.
- */
-export async function remove(req, res, next) {
-  try {
-    const data = await prisma.reserva.delete({
-      where: { id: Number(req.params.id) },
-    });
-
-    res.status(200).json({
-      success: true,
-      message: "Reserva removida com sucesso",
       data,
     });
   } catch (error) {
