@@ -1,4 +1,17 @@
-import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest';
+import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
+vi.mock('../src/utils/reservaDateTime.js', async (importOriginal) => {
+  const original = await importOriginal();
+  return {
+    ...original,
+    agoraEmSaoPaulo: () => ({
+      data: '2030-02-05',
+      minutosDesdeMeiaNoite: 12 * 60,
+      segundos: 0,
+      milissegundos: 0,
+    }),
+  };
+});
+
 import request from 'supertest';
 import app from '../src/app.js';
 import prisma from '../src/prisma.js';
