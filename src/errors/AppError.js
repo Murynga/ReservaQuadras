@@ -55,6 +55,15 @@ export class NotFoundError extends AppError {
 }
 
 /**
+ * Erro 502 - Falha em um serviço externo necessário para a requisição.
+ */
+export class BadGatewayError extends AppError {
+  constructor(message = "Falha no serviço externo") {
+    super(message, 502);
+  }
+}
+
+/**
  * Erro 409 - Conflito de dados (ex: horário de quadra já reservado ou matrícula/e-mail duplicado).
  */
 export class ConflictError extends AppError {
