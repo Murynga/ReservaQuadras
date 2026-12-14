@@ -5,6 +5,10 @@ import {
   TIPOS_FOTO_QUADRA,
 } from '../config/multer.js';
 
+/**
+ * @param {Buffer} buffer
+ * @returns {'image/jpeg' | 'image/png' | 'image/webp' | null}
+ */
 function detectarTipoImagem(buffer) {
   if (!Buffer.isBuffer(buffer)) return null;
 
@@ -32,6 +36,11 @@ function detectarTipoImagem(buffer) {
   return null;
 }
 
+/**
+ * @param {import('express').Request} req
+ * @param {import('express').Response} _res
+ * @param {import('express').NextFunction} next
+ */
 export function validarTipoFoto(req, _res, next) {
   if (!req.file) return next();
 

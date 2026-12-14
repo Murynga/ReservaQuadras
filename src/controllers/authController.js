@@ -1,4 +1,5 @@
 import * as authService from '../services/authService.js';
+import { getAuthenticatedUser } from '../middlewares/auth.middleware.js';
 
 /**
  * Login: devolve o token JWT e os dados básicos do usuário.
@@ -23,7 +24,7 @@ export async function login(req, res, next) {
  */
 export async function me(req, res, next) {
   try {
-    const data = await authService.getMe(req.user.id);
+    const data = await authService.getMe(getAuthenticatedUser(req).id);
     res.status(200).json({ success: true, data });
   } catch (error) {
     next(error);

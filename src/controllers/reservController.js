@@ -1,4 +1,5 @@
 import * as reserveService from '../services/reserveService.js';
+import { getAuthenticatedUser } from '../middlewares/auth.middleware.js';
 
 /**
  * Lista todas as reservas (incluindo dados do aluno e da quadra).
@@ -25,7 +26,10 @@ export async function getAll(_req, res, next) {
  */
 export async function getById(req, res, next) {
   try {
-    const data = await reserveService.getReservationById(req.params.id, req.user);
+    const data = await reserveService.getReservationById(
+      req.params.id,
+      getAuthenticatedUser(req),
+    );
     res.status(200).json({ success: true, data });
   } catch (error) {
     next(error);
@@ -41,7 +45,10 @@ export async function getById(req, res, next) {
  */
 export async function create(req, res, next) {
   try {
-    const data = await reserveService.createReservation(req.user, req.body);
+    const data = await reserveService.createReservation(
+      getAuthenticatedUser(req),
+      req.body,
+    );
 
     res.status(201).json({
       success: true,
@@ -74,18 +81,33 @@ export async function update(req, res, next) {
   }
 }
 
+/**
+ * @param {import("express").Request} req
+ * @param {import("express").Response} res
+ * @param {import("express").NextFunction} next
+ */
 export async function listMinhas(req, res, next) {
   try {
-    const data = await reserveService.listStudentReservations(req.user);
+    const data = await reserveService.listStudentReservations(
+      getAuthenticatedUser(req),
+    );
     res.status(200).json({ success: true, data, total: data.length });
   } catch (error) {
     next(error);
   }
 }
 
+/**
+ * @param {import("express").Request} req
+ * @param {import("express").Response} res
+ * @param {import("express").NextFunction} next
+ */
 export async function cancel(req, res, next) {
   try {
-    const data = await reserveService.cancelReservation(req.params.id, req.user);
+    const data = await reserveService.cancelReservation(
+      req.params.id,
+      getAuthenticatedUser(req),
+    );
     res.status(200).json({
       success: true,
       message: 'Reserva cancelada com sucesso',

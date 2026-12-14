@@ -3,6 +3,11 @@ import { ForbiddenError, UnauthorizedError } from '../errors/AppError.js';
 
 const validRoles = new Set(['ADMIN', 'ALUNO']);
 
+/**
+ * @param {import('express').Request} req
+ * @param {import('express').Response} _res
+ * @param {import('express').NextFunction} next
+ */
 export function authenticate(req, _res, next) {
   const authorization = req.get('Authorization');
   const match = typeof authorization === 'string'
@@ -40,6 +45,10 @@ export function authenticate(req, _res, next) {
   }
 }
 
+/**
+ * @param {...('ADMIN' | 'ALUNO')} allowedRoles
+ * @returns {import('express').RequestHandler}
+ */
 export function authorize(...allowedRoles) {
   return (req, _res, next) => {
     if (!req.user) {
@@ -51,4 +60,15 @@ export function authorize(...allowedRoles) {
 
     return next();
   };
+}
+
+/**
+ * @param {import('express').Request} req
+ * @returns {{ id: number, role: 'ADMIN' | 'ALUNO' }}
+ */
+export function getAuthenticatedUser(req) {
+  if (!req.user) {
+    throw new UnauthorizedError('Autenticação necessária');
+  }
+  return req.user;
 }

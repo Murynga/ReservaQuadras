@@ -13,6 +13,8 @@ export function signToken(user) {
   }
 
   return jwt.sign({ sub: user.id, role: user.role }, process.env.JWT_SECRET, {
-    expiresIn: process.env.JWT_EXPIRES_IN ?? '15m',
+    expiresIn: /** @type {import('jsonwebtoken').SignOptions['expiresIn']} */ (
+      process.env.JWT_EXPIRES_IN ?? '15m'
+    ),
   });
 }

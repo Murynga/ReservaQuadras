@@ -1,0 +1,71 @@
+# Pipeline de integração contínua para pull requests e pushes na main.
+name: CI - Testes Automatizados
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: Validar com Node.js ${{ matrix.node-version }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        node-version: [22, 24]
+
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: reservaquadras
+          POSTGRES_PASSWORD: reservaquadras
+          POSTGRES_DB: reservaquadras_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U reservaquadras -d reservaquadras_test"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+
+    env:
+      DATABASE_URL: postgresql://reservaquadras:reservaquadras@localhost:5432/reservaquadras_test?schema=public
+      DIRECT_URL: postgresql://reservaquadras:reservaquadras@localhost:5432/reservaquadras_test?schema=public
+      TEST_DATABASE_URL: postgresql://reservaquadras:reservaquadras@localhost:5432/reservaquadras_test?schema=public
+
+    steps:
+      - name: Baixar o código
+        uses: actions/checkout@v7
+
+      - name: Configurar o Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: ${{ matrix.node-version }}
+          cache: npm
+
+      - name: Instalar dependências
+        run: npm ci
+
+      - name: Gerar o Prisma Client
+        run: npm run prisma:generate
+
+      - name: Aplicar as migrações no banco temporário
+        run: npm run prisma:deploy
+
+      - name: Executar ESLint
+        run: npm run lint
+
+      - name: Verificar sintaxe JavaScript
+        run: npm run check
+
+      - name: Verificar tipos
+        run: npx tsc --noEmit
+
+      - name: Executar todos os testes
+        run: npm test

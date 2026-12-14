@@ -15,6 +15,11 @@ import {
 
 const router = Router();
 
+/**
+ * @param {import('express').Request} req
+ * @param {import('express').Response} _res
+ * @param {import('express').NextFunction} next
+ */
 function exigirCampoOuArquivo(req, _res, next) {
   if (Object.keys(req.body ?? {}).length === 0 && !req.file) {
     return next(new BadRequestError('Nenhum dado para atualizar'));

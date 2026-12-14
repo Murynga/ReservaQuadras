@@ -16,7 +16,7 @@ const invalidCredentials = () => new UnauthorizedError('Credenciais inválidas')
 /**
  * Autentica um usuário pelo e-mail institucional e senha.
  * Responde do mesmo jeito para e-mail inexistente e senha errada.
- * @param {{ emailInstitucional?: unknown, senha?: unknown }} body
+ * @param {{ emailInstitucional?: unknown, senha?: unknown }} [body]
  * @returns {Promise<{ token: string, user: object }>}
  */
 export async function login({ emailInstitucional, senha } = {}) {
@@ -38,8 +38,12 @@ export async function login({ emailInstitucional, senha } = {}) {
     throw invalidCredentials();
   }
 
-  const user = { ...usuario };
-  delete user.senha;
+  const user = {
+    id: usuario.id,
+    nome: usuario.nome,
+    emailInstitucional: usuario.emailInstitucional,
+    role: usuario.role,
+  };
   return { token: signToken(user), user };
 }
 

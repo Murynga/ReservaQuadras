@@ -32,6 +32,11 @@ export async function getById(req, res, next) {
   }
 }
 
+/**
+ * @param {import("express").Request} req
+ * @param {import("express").Response} res
+ * @param {import("express").NextFunction} next
+ */
 export async function getSchedule(req, res, next) {
   try {
     const data = await courtService.getCourtSchedule(

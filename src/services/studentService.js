@@ -1,4 +1,5 @@
 import bcrypt from 'bcryptjs';
+import { Prisma } from '@prisma/client';
 import prisma from '../prisma.js';
 import {
   badRequest,
@@ -20,13 +21,16 @@ const studentInclude = {
   usuario: { select: publicUserFields },
 };
 
-export async function registerStudent({
-  nome,
-  emailInstitucional,
-  senha,
-  curso,
-  numMatricula,
-} = {}) {
+/**
+ * @typedef {{ nome: string, emailInstitucional: string, senha: string, curso: string, numMatricula: string }} DadosAluno
+ * @typedef {Partial<DadosAluno>} AtualizacaoAluno
+ */
+
+/**
+ * @param {Partial<DadosAluno>} [dados]
+ */
+export async function registerStudent(dados = {}) {
+  const { nome, emailInstitucional, senha, curso, numMatricula } = dados;
   if (
     typeof nome !== 'string' ||
     !nome.trim() ||
@@ -67,7 +71,10 @@ export async function registerStudent({
       },
     });
   } catch (error) {
-    if (error.code === 'P2002') {
+    if (
+      error instanceof Prisma.PrismaClientKnownRequestError &&
+      error.code === 'P2002'
+    ) {
       throw conflict('E-mail ou matrícula já cadastrados');
     }
 
@@ -81,6 +88,9 @@ export async function listStudents() {
   });
 }
 
+/**
+ * @param {unknown} idValue
+ */
 export async function getStudentById(idValue) {
   const usuarioId = parsePositiveId(idValue);
   if (usuarioId === null) {
@@ -101,6 +111,10 @@ export async function getStudentById(idValue) {
   return student;
 }
 
+/**
+ * @param {unknown} idValue
+ * @param {AtualizacaoAluno} input
+ */
 export async function updateStudent(idValue, input) {
   const usuarioId = parsePositiveId(idValue);
   if (usuarioId === null) {
@@ -168,7 +182,10 @@ export async function updateStudent(idValue, input) {
       include: studentInclude,
     });
   } catch (error) {
-    if (error.code === 'P2002') {
+    if (
+      error instanceof Prisma.PrismaClientKnownRequestError &&
+      error.code === 'P2002'
+    ) {
       throw conflict('E-mail ou matrícula já cadastrados');
     }
 
@@ -176,6 +193,9 @@ export async function updateStudent(idValue, input) {
   }
 }
 
+/**
+ * @param {unknown} idValue
+ */
 export async function deleteStudent(idValue) {
   const id = parsePositiveId(idValue);
   if (id === null) {
@@ -200,7 +220,10 @@ export async function deleteStudent(idValue) {
       },
     });
   } catch (error) {
-    if (error.code === 'P2003') {
+    if (
+      error instanceof Prisma.PrismaClientKnownRequestError &&
+      error.code === 'P2003'
+    ) {
       throw conflict('Não é possível remover um aluno com reservas vinculadas');
     }
 
