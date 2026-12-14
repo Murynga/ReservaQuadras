@@ -1,5 +1,13 @@
-import { afterAll } from 'vitest';
+import { afterAll, vi } from 'vitest';
 import prisma from '../src/prisma.js';
+
+const { enviarFotoQuadraMock } = vi.hoisted(() => ({
+  enviarFotoQuadraMock: vi.fn(async () => 'https://test-uploadcare.invalid/quadra.jpg'),
+}));
+
+vi.mock('../src/services/uploadService.js', () => ({
+  enviarFotoQuadra: enviarFotoQuadraMock,
+}));
 
 // Garante que nada rode fora do modo de teste.
 process.env.NODE_ENV = 'test';
