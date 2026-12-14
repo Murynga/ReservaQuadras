@@ -1,4 +1,5 @@
 import * as adminService from '../services/adminService.js';
+import { getAuthenticatedUser } from '../middlewares/auth.middleware.js';
 
 /**
  * Lista todos os administradores com seus dados de usuário.
@@ -83,7 +84,10 @@ export async function update(req, res, next) {
  */
 export async function remove(req, res, next) {
   try {
-    const data = await adminService.removeAdmin(req.params.id, req.user.id);
+    const data = await adminService.removeAdmin(
+      req.params.id,
+      getAuthenticatedUser(req).id,
+    );
 
     res.status(200).json({
       success: true,

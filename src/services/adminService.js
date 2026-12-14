@@ -1,4 +1,5 @@
 import bcrypt from 'bcryptjs';
+import { Prisma } from '@prisma/client';
 import prisma from '../prisma.js';
 import { hashPassword } from '../config/password.js';
 import {
@@ -17,10 +18,18 @@ const publicUserFields = {
   criadoEm: true,
 };
 
+/**
+ * @typedef {{ nome: string, emailInstitucional: string, senha: string }} DadosAdmin
+ * @typedef {{ nome?: string, emailInstitucional?: string, senha?: string }} AtualizacaoAdmin
+ */
+
 export async function listUsers() {
   return prisma.usuario.findMany({ select: publicUserFields });
 }
 
+/**
+ * @param {unknown} idValue
+ */
 export async function getUserById(idValue) {
   const id = parsePositiveId(idValue);
   if (id === null) {
@@ -38,7 +47,11 @@ export async function getUserById(idValue) {
   return user;
 }
 
-export async function createAdmin({ nome, emailInstitucional, senha } = {}) {
+/**
+ * @param {Partial<DadosAdmin>} [dados]
+ */
+export async function createAdmin(dados = {}) {
+  const { nome, emailInstitucional, senha } = dados;
   if (
     typeof nome !== 'string' ||
     !nome.trim() ||
@@ -66,7 +79,10 @@ export async function createAdmin({ nome, emailInstitucional, senha } = {}) {
       select: publicUserFields,
     });
   } catch (error) {
-    if (error.code === 'P2002') {
+    if (
+      error instanceof Prisma.PrismaClientKnownRequestError &&
+      error.code === 'P2002'
+    ) {
       throw conflict('E-mail já cadastrado');
     }
 
@@ -74,6 +90,10 @@ export async function createAdmin({ nome, emailInstitucional, senha } = {}) {
   }
 }
 
+/**
+ * @param {unknown} idValue
+ * @param {AtualizacaoAdmin} body
+ */
 export async function updateAdmin(idValue, body) {
   const id = parsePositiveId(idValue);
   if (id === null) {
@@ -120,13 +140,22 @@ export async function updateAdmin(idValue, body) {
   }
 
   const data = {};
-  if (Object.prototype.hasOwnProperty.call(body, 'nome')) {
+  if (
+    Object.prototype.hasOwnProperty.call(body, 'nome') &&
+    typeof body.nome === 'string'
+  ) {
     data.nome = body.nome.trim();
   }
-  if (Object.prototype.hasOwnProperty.call(body, 'emailInstitucional')) {
+  if (
+    Object.prototype.hasOwnProperty.call(body, 'emailInstitucional') &&
+    typeof body.emailInstitucional === 'string'
+  ) {
     data.emailInstitucional = body.emailInstitucional;
   }
-  if (Object.prototype.hasOwnProperty.call(body, 'senha')) {
+  if (
+    Object.prototype.hasOwnProperty.call(body, 'senha') &&
+    typeof body.senha === 'string'
+  ) {
     data.senha = await hashPassword(body.senha);
   }
 
@@ -137,13 +166,20 @@ export async function updateAdmin(idValue, body) {
       select: publicUserFields,
     });
   } catch (error) {
-    if (error.code === 'P2002') {
+    if (
+      error instanceof Prisma.PrismaClientKnownRequestError &&
+      error.code === 'P2002'
+    ) {
       throw conflict('E-mail já cadastrado');
     }
     throw error;
   }
 }
 
+/**
+ * @param {unknown} idValue
+ * @param {number} authenticatedUserId
+ */
 export async function removeAdmin(idValue, authenticatedUserId) {
   const id = parsePositiveId(idValue);
   if (id === null) {

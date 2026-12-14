@@ -22,6 +22,10 @@ export class AppError extends Error {
  * Erro 400 - Dados ou parâmetros inválidos.
  */
 export class BadRequestError extends AppError {
+  /**
+   * @param {string} [message]
+   * @param {unknown} [details]
+   */
   constructor(message = "Requisição inválida", details = null) {
     super(message, 400, details);
   }

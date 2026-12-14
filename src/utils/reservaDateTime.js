@@ -3,6 +3,9 @@ import {
   FUSO_HORARIO_RESERVA,
 } from '../config/reserva.js';
 
+/**
+ * @param {unknown} valor
+ */
 function partesDataCivil(valor) {
   const data = valor instanceof Date ? valor.toISOString().slice(0, 10) : valor;
   if (typeof data !== 'string') return null;
@@ -23,6 +26,7 @@ function partesDataCivil(valor) {
   return { ano, mes, dia, texto: data };
 }
 
+/** @param {unknown} hora */
 export function minutosDesdeMeiaNoite(hora) {
   if (typeof hora !== 'string' || !/^([01]\d|2[0-3]):[0-5]\d$/.test(hora)) {
     return null;
@@ -32,12 +36,17 @@ export function minutosDesdeMeiaNoite(hora) {
   return horas * 60 + minutos;
 }
 
+/** @param {unknown} data */
 export function diaDaSemana(data) {
   const partes = partesDataCivil(data);
   if (!partes) return null;
   return new Date(Date.UTC(partes.ano, partes.mes - 1, partes.dia)).getUTCDay();
 }
 
+/**
+ * @param {unknown} data
+ * @param {number} quantidade
+ */
 export function adicionarDiasCivis(data, quantidade) {
   const partes = partesDataCivil(data);
   if (!partes || !Number.isSafeInteger(quantidade)) return null;
@@ -71,6 +80,11 @@ export function agoraEmSaoPaulo() {
   };
 }
 
+/**
+ * @param {unknown} data
+ * @param {unknown} hora
+ * @param {{data: string, minutosDesdeMeiaNoite: number, segundos: number, milissegundos: number}} [agora]
+ */
 export function inicioReservaJaPassou(data, hora, agora = agoraEmSaoPaulo()) {
   const dataReserva = partesDataCivil(data);
   const minutosReserva = minutosDesdeMeiaNoite(hora);
@@ -87,6 +101,11 @@ export function inicioReservaJaPassou(data, hora, agora = agoraEmSaoPaulo()) {
   return instanteReserva < instanteAtual;
 }
 
+/**
+ * @param {unknown} data
+ * @param {{data: string, minutosDesdeMeiaNoite: number, segundos: number, milissegundos: number}} [agora]
+ * @param {number} [dias]
+ */
 export function dataUltrapassaAntecedencia(
   data,
   agora = agoraEmSaoPaulo(),
@@ -96,5 +115,6 @@ export function dataUltrapassaAntecedencia(
   if (!partes) return true;
 
   const limite = adicionarDiasCivis(agora.data, dias);
+  if (limite === null) return true;
   return partes.texto > limite;
 }

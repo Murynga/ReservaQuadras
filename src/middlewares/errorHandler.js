@@ -4,7 +4,7 @@ import { AppError } from "../errors/AppError.js";
 /**
  * Middleware global de tratamento de erros do Express.
  * Deve ser registrado por último no app.js (depois de todas as rotas).
- * @param {Error & { statusCode?: number, code?: string, details?: unknown }} err
+ * @param {Error & { statusCode?: number, status?: number, code?: string, type?: string, details?: unknown }} err
  * @param {import("express").Request} _req
  * @param {import("express").Response} res
  * @param {import("express").NextFunction} _next
