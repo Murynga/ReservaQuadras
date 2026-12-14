@@ -1,0 +1,14 @@
+info:
+  name: Excluir aluno sem reservas associadas
+  type: http
+  seq: 5
+
+http:
+  method: DELETE
+  url: "{{baseUrl}}/alunos/{{studentId}}"
+  headers:
+    - name: Authorization
+      value: Bearer {{adminToken}}
+
+settings:
+  encodeUrl: true

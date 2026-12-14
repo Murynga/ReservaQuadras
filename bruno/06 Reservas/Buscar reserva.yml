@@ -1,0 +1,14 @@
+info:
+  name: Buscar reserva
+  type: http
+  seq: 4
+
+http:
+  method: GET
+  url: "{{baseUrl}}/reservas/{{reservationId}}"
+  headers:
+    - name: Authorization
+      value: Bearer {{studentToken}}
+
+settings:
+  encodeUrl: true

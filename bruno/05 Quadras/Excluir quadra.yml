@@ -1,0 +1,14 @@
+info:
+  name: Excluir quadra sem reservas associadas
+  type: http
+  seq: 5
+
+http:
+  method: DELETE
+  url: "{{baseUrl}}/quadras/{{courtId}}"
+  headers:
+    - name: Authorization
+      value: Bearer {{adminToken}}
+
+settings:
+  encodeUrl: true

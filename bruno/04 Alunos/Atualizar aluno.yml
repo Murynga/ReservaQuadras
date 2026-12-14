@@ -1,0 +1,20 @@
+info:
+  name: Atualizar aluno
+  type: http
+  seq: 4
+
+http:
+  method: PUT
+  url: "{{baseUrl}}/alunos/{{studentId}}"
+  headers:
+    - name: Authorization
+      value: Bearer {{adminToken}}
+  body:
+    type: json
+    data: |-
+      {
+        "curso": "Sistemas de Informação - atualizado"
+      }
+
+settings:
+  encodeUrl: true

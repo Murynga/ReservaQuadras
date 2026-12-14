@@ -1,0 +1,35 @@
+info:
+  name: Criar quadra
+  type: http
+  seq: 3
+
+http:
+  method: POST
+  url: "{{baseUrl}}/quadras"
+  headers:
+    - name: Authorization
+      value: Bearer {{adminToken}}
+  body:
+    type: json
+    data: |-
+      {
+        "nome": "Quadra Bruno {{courtRunId}}",
+        "local": "Ginásio do campus",
+        "descricao": "Quadra criada pela coleção Bruno",
+        "status": "DISPONIVEL"
+      }
+
+runtime:
+  scripts:
+    - type: before-request
+      code: |-
+        const runId = `${Date.now()}-${Math.random().toString(16).slice(2)}`;
+        bru.setVar("courtRunId", runId);
+    - type: after-response
+      code: |-
+        if (res.status === 201) {
+          bru.setVar("courtId", String(res.body.data.id));
+        }
+
+settings:
+  encodeUrl: true

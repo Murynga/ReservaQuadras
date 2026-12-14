@@ -1,0 +1,14 @@
+info:
+  name: Buscar usuário
+  type: http
+  seq: 2
+
+http:
+  method: GET
+  url: "{{baseUrl}}/usuarios/{{adminId}}"
+  headers:
+    - name: Authorization
+      value: Bearer {{adminToken}}
+
+settings:
+  encodeUrl: true

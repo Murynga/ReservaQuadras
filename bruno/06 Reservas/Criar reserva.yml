@@ -1,0 +1,46 @@
+info:
+  name: Criar reserva
+  type: http
+  seq: 1
+
+http:
+  method: POST
+  url: "{{baseUrl}}/reservas"
+  headers:
+    - name: Authorization
+      value: Bearer {{studentToken}}
+  body:
+    type: json
+    data: |-
+      {
+        "idQuadra": "{{courtId}}",
+        "data": "{{reservationDate}}",
+        "hora": "10:00",
+        "duracao": 60,
+        "qtdParticipantes": 4,
+        "descricao": "Reserva criada pela coleção Bruno"
+      }
+
+runtime:
+  scripts:
+    - type: before-request
+      code: |-
+        const date = new Date();
+        date.setDate(date.getDate() + 1);
+        while (date.getDay() === 0 || date.getDay() === 6) {
+          date.setDate(date.getDate() + 1);
+        }
+        const reservationDate = [
+          date.getFullYear(),
+          String(date.getMonth() + 1).padStart(2, "0"),
+          String(date.getDate()).padStart(2, "0"),
+        ].join("-");
+        bru.setVar("reservationDate", reservationDate);
+    - type: after-response
+      code: |-
+        if (res.status === 201) {
+          bru.setVar("reservationId", String(res.body.data.id));
+        }
+
+settings:
+  encodeUrl: true

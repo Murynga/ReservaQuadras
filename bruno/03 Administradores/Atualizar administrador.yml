@@ -1,0 +1,20 @@
+info:
+  name: Atualizar administrador
+  type: http
+  seq: 4
+
+http:
+  method: PUT
+  url: "{{baseUrl}}/usuarios/{{adminId}}"
+  headers:
+    - name: Authorization
+      value: Bearer {{adminToken}}
+  body:
+    type: json
+    data: |-
+      {
+        "nome": "Administrador atualizado"
+      }
+
+settings:
+  encodeUrl: true

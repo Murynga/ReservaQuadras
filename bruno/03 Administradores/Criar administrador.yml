@@ -1,0 +1,35 @@
+info:
+  name: Criar administrador
+  type: http
+  seq: 3
+
+http:
+  method: POST
+  url: "{{baseUrl}}/usuarios/admins"
+  headers:
+    - name: Authorization
+      value: Bearer {{adminToken}}
+  body:
+    type: json
+    data: |-
+      {
+        "nome": "Administrador Bruno {{adminRunId}}",
+        "emailInstitucional": "{{newAdminEmail}}",
+        "senha": "SenhaAdmin123!"
+      }
+
+runtime:
+  scripts:
+    - type: before-request
+      code: |-
+        const runId = `${Date.now()}-${Math.random().toString(16).slice(2)}`;
+        bru.setVar("adminRunId", runId);
+        bru.setVar("newAdminEmail", `admin-${runId}@exemplo.com`);
+    - type: after-response
+      code: |-
+        if (res.status === 201) {
+          bru.setVar("newAdminId", String(res.body.data.id));
+        }
+
+settings:
+  encodeUrl: true

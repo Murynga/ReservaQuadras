@@ -1,0 +1,14 @@
+name: Local
+variables:
+  - name: baseUrl
+    value: http://localhost:3000
+    description: Endereço local da API
+  - name: adminEmail
+    value: admin@exemplo.com
+    description: Substitua pelas credenciais de um administrador cadastrado
+  - name: adminPassword
+    value: senha-do-administrador
+    description: Substitua pela senha do administrador
+  - name: adminId
+    value: "1"
+    description: ID de um administrador existente para consulta ou atualização

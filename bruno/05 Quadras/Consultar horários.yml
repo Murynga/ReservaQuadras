@@ -1,0 +1,30 @@
+info:
+  name: Consultar horários da quadra
+  type: http
+  seq: 6
+
+http:
+  method: GET
+  url: "{{baseUrl}}/quadras/{{courtId}}/horarios?data={{reservationDate}}"
+  headers:
+    - name: Authorization
+      value: Bearer {{adminToken}}
+
+runtime:
+  scripts:
+    - type: before-request
+      code: |-
+        const date = new Date();
+        date.setDate(date.getDate() + 1);
+        while (date.getDay() === 0 || date.getDay() === 6) {
+          date.setDate(date.getDate() + 1);
+        }
+        const reservationDate = [
+          date.getFullYear(),
+          String(date.getMonth() + 1).padStart(2, "0"),
+          String(date.getDate()).padStart(2, "0"),
+        ].join("-");
+        bru.setVar("reservationDate", reservationDate);
+
+settings:
+  encodeUrl: true

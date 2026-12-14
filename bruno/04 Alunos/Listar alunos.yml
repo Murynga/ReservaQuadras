@@ -1,0 +1,14 @@
+info:
+  name: Listar alunos
+  type: http
+  seq: 1
+
+http:
+  method: GET
+  url: "{{baseUrl}}/alunos"
+  headers:
+    - name: Authorization
+      value: Bearer {{adminToken}}
+
+settings:
+  encodeUrl: true
