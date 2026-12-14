@@ -38,7 +38,8 @@ export async function login({ emailInstitucional, senha } = {}) {
     throw invalidCredentials();
   }
 
-  const { senha: _senha, ...user } = usuario;
+  const user = { ...usuario };
+  delete user.senha;
   return { token: signToken(user), user };
 }
 
