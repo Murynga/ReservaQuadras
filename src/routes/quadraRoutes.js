@@ -2,7 +2,8 @@ import { Router } from 'express';
 
 import * as quadraController from '../controllers/courtController.js';
 import { authenticate, authorize } from '../middlewares/auth.middleware.js';
-import { upload } from '../middlewares/upload.middleware.js';
+import { upload, validarTipoFoto } from '../middlewares/upload.middleware.js';
+import { CAMPO_FOTO_QUADRA } from '../config/multer.js';
 import validate from '../middlewares/validate.js';
 import { BadRequestError } from '../errors/AppError.js';
 import { idParamsSchema } from '../schemas/common.js';
@@ -38,7 +39,8 @@ router.post(
   '/',
   authenticate,
   authorize('ADMIN'),
-  upload.single('foto'),
+  upload.single(CAMPO_FOTO_QUADRA),
+  validarTipoFoto,
   validate({ body: criarQuadraSchema }),
   quadraController.create,
 );
@@ -47,7 +49,8 @@ router.put(
   '/:id',
   authenticate,
   authorize('ADMIN'),
-  upload.single('foto'),
+  upload.single(CAMPO_FOTO_QUADRA),
+  validarTipoFoto,
   exigirCampoOuArquivo,
   validate({ params: idParamsSchema, body: atualizarQuadraSchema }),
   quadraController.update,

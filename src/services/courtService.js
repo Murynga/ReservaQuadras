@@ -6,6 +6,7 @@ import {
   parseDate,
   parsePositiveId,
 } from './serviceError.js';
+import { enviarFotoQuadra } from './uploadService.js';
 
 const courtStatuses = ['DISPONIVEL', 'INDISPONIVEL', 'MANUTENCAO'];
 
@@ -45,15 +46,11 @@ export async function getCourtSchedule(idValue, dateValue) {
   return { data: date, reservas: reservations };
 }
 
-function photoPath(photo) {
-  if (!photo) return undefined;
-  if (typeof photo === 'string') return photo;
-  if (typeof photo.path === 'string') return photo.path;
-  if (typeof photo.filename === 'string') return photo.filename;
-  throw badRequest('Arquivo de foto inválido');
-}
+function courtData(input) {
+  if (!input || typeof input !== 'object' || Array.isArray(input)) {
+    throw badRequest('Dados da quadra inválidos');
+  }
 
-function courtData(input, photo) {
   const data = {};
   for (const field of ['nome', 'local', 'descricao', 'status']) {
     if (input[field] !== undefined) data[field] = input[field];
@@ -76,9 +73,16 @@ function courtData(input, photo) {
     throw badRequest('Status da quadra inválido');
   }
 
-  const foto = photoPath(photo);
-  if (foto !== undefined) data.foto = foto;
   return data;
+}
+
+async function setCourtPhoto(data, photo) {
+  if (!photo) return;
+  if (!Buffer.isBuffer(photo.buffer) || typeof photo.tipoDetectado !== 'string') {
+    throw badRequest('Arquivo de foto inválido');
+  }
+
+  data.foto = await enviarFotoQuadra(photo.buffer, photo.tipoDetectado);
 }
 
 export async function createCourt(input, photo) {
@@ -91,26 +95,21 @@ export async function createCourt(input, photo) {
     throw badRequest('Nome e local da quadra são obrigatórios');
   }
 
-  return prisma.quadra.create({
-    data: courtData(input, photo),
-  });
+  const data = courtData(input);
+  await setCourtPhoto(data, photo);
+  return prisma.quadra.create({ data });
 }
 
 export async function updateCourt(idValue, input, photo) {
   const id = parsePositiveId(idValue);
   if (id === null) throw badRequest('ID inválido');
 
+  const data = courtData(input);
   const existing = await prisma.quadra.findUnique({ where: { id }, select: { id: true } });
   if (!existing) throw notFound('Quadra não encontrada');
 
-  if (!input || typeof input !== 'object') {
-    throw badRequest('Dados da quadra inválidos');
-  }
-
-  return prisma.quadra.update({
-    where: { id },
-    data: courtData(input, photo),
-  });
+  await setCourtPhoto(data, photo);
+  return prisma.quadra.update({ where: { id }, data });
 }
 
 export async function deleteCourt(idValue) {
