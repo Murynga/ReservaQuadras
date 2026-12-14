@@ -92,6 +92,15 @@ function reservaNoBanco(idAluno, overrides = {}) {
 // ---------- POST /reservas ----------
 
 describe('POST /reservas', () => {
+  it.each([
+    { duracao: true },
+    { duracao: [60] },
+    { duracao: '1e2' },
+  ])('400 para inteiro positivo inválido: %j', async (overrides) => {
+    const response = await postReserva(alunoA.auth, corpoReserva(overrides));
+    expect(response.status).toBe(400);
+  });
+
   it('retorna 400 quando não há corpo na requisição', async () => {
     const response = await request(app)
       .post('/reservas')

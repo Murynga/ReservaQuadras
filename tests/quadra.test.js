@@ -229,6 +229,29 @@ describe('POST /quadras', () => {
 });
 
 describe('PUT /quadras/:id', () => {
+  it('ADMIN atualiza a foto sem enviar outros campos (200)', async () => {
+    const quadra = await criarQuadraNoBanco();
+
+    const response = await request(app)
+      .put(`/quadras/${quadra.id}`)
+      .set(admin.auth)
+      .attach('foto', FOTO_FALSA, 'foto.png');
+
+    expect(response.status).toBe(200);
+    const atualizada = await prisma.quadra.findUnique({ where: { id: quadra.id } });
+    expect(atualizada.foto).toBeTruthy();
+  });
+
+  it('retorna 400 sem campo nem arquivo', async () => {
+    const quadra = await criarQuadraNoBanco();
+
+    const response = await request(app)
+      .put(`/quadras/${quadra.id}`)
+      .set(admin.auth);
+
+    expect(response.status).toBe(400);
+  });
+
   it('ADMIN atualiza a quadra (200)', async () => {
     const quadra = await criarQuadraNoBanco();
     const novoNome = `${MARCA} Renomeada`;
