@@ -26,7 +26,7 @@ export async function registerStudent({
   senha,
   curso,
   numMatricula,
-}) {
+} = {}) {
   if (
     typeof nome !== 'string' ||
     !nome.trim() ||
