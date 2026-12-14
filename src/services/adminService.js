@@ -1,5 +1,6 @@
 import bcrypt from 'bcryptjs';
 import prisma from '../prisma.js';
+import { hashPassword } from '../config/password.js';
 import {
   badRequest,
   conflict,
@@ -37,7 +38,7 @@ export async function getUserById(idValue) {
   return user;
 }
 
-export async function createAdmin({ nome, emailInstitucional, senha }) {
+export async function createAdmin({ nome, emailInstitucional, senha } = {}) {
   if (
     typeof nome !== 'string' ||
     !nome.trim() ||
@@ -71,4 +72,101 @@ export async function createAdmin({ nome, emailInstitucional, senha }) {
 
     throw error;
   }
+}
+
+export async function updateAdmin(idValue, body) {
+  const id = parsePositiveId(idValue);
+  if (id === null) {
+    throw badRequest('ID inválido');
+  }
+  if (!body || typeof body !== 'object' || Array.isArray(body)) {
+    throw badRequest('Dados do administrador inválidos');
+  }
+
+  const camposPermitidos = new Set(['nome', 'emailInstitucional', 'senha']);
+  const campos = Object.keys(body);
+  if (
+    campos.length === 0 ||
+    campos.some((campo) => !camposPermitidos.has(campo))
+  ) {
+    throw badRequest('Campos permitidos: nome, emailInstitucional e senha');
+  }
+
+  if (
+    Object.prototype.hasOwnProperty.call(body, 'nome') &&
+    (typeof body.nome !== 'string' || !body.nome.trim())
+  ) {
+    throw badRequest('Nome inválido');
+  }
+  if (
+    Object.prototype.hasOwnProperty.call(body, 'emailInstitucional') &&
+    !isValidEmail(body.emailInstitucional)
+  ) {
+    throw badRequest('E-mail inválido');
+  }
+  if (
+    Object.prototype.hasOwnProperty.call(body, 'senha') &&
+    (typeof body.senha !== 'string' || body.senha.length < 8)
+  ) {
+    throw badRequest('Senha inválida: mínimo de 8 caracteres');
+  }
+
+  const usuario = await prisma.usuario.findUnique({
+    where: { id },
+    select: { id: true, role: true },
+  });
+  if (!usuario || usuario.role !== 'ADMIN') {
+    throw notFound('Administrador não encontrado');
+  }
+
+  const data = {};
+  if (Object.prototype.hasOwnProperty.call(body, 'nome')) {
+    data.nome = body.nome.trim();
+  }
+  if (Object.prototype.hasOwnProperty.call(body, 'emailInstitucional')) {
+    data.emailInstitucional = body.emailInstitucional;
+  }
+  if (Object.prototype.hasOwnProperty.call(body, 'senha')) {
+    data.senha = await hashPassword(body.senha);
+  }
+
+  try {
+    return await prisma.usuario.update({
+      where: { id },
+      data,
+      select: publicUserFields,
+    });
+  } catch (error) {
+    if (error.code === 'P2002') {
+      throw conflict('E-mail já cadastrado');
+    }
+    throw error;
+  }
+}
+
+export async function removeAdmin(idValue, authenticatedUserId) {
+  const id = parsePositiveId(idValue);
+  if (id === null) {
+    throw badRequest('ID inválido');
+  }
+
+  const usuario = await prisma.usuario.findUnique({
+    where: { id },
+    select: { id: true, nome: true, emailInstitucional: true, role: true },
+  });
+  if (!usuario || usuario.role !== 'ADMIN') {
+    throw notFound('Administrador não encontrado');
+  }
+  if (id === authenticatedUserId) {
+    throw conflict('Administrador não pode apagar a própria conta');
+  }
+
+  return prisma.usuario.delete({
+    where: { id },
+    select: {
+      id: true,
+      nome: true,
+      emailInstitucional: true,
+    },
+  });
 }

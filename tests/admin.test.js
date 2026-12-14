@@ -99,6 +99,122 @@ describe('GET /usuarios (admin)', () => {
   });
 });
 
+describe('PUT /usuarios/:id (admin)', () => {
+    it('atualiza campos permitidos e guarda nova senha com hash', async () => {
+      const criado = await criarAdmin(admin.auth);
+      const novoNome = 'Administrador Atualizado';
+      const novaSenha = 'nova-senha-forte';
+
+      const response = await request(app)
+        .put(`/usuarios/${(await prisma.usuario.findUnique({
+          where: { emailInstitucional: criado.body.emailInstitucional },
+        })).id}`)
+        .set(admin.auth)
+        .send({ nome: novoNome, senha: novaSenha });
+
+      expect(response.status).toBe(200);
+      const salvo = await prisma.usuario.findUnique({
+        where: { emailInstitucional: criado.body.emailInstitucional },
+      });
+      expect(salvo.nome).toBe(novoNome);
+      expect(salvo.senha).not.toBe(novaSenha);
+    });
+
+    it.each([
+      { role: 'ALUNO' },
+      { campoDesconhecido: 'valor' },
+    ])('rejeita role ou campo desconhecido (400): %j', async (overrides) => {
+      const criado = await criarAdmin(admin.auth);
+      const usuario = await prisma.usuario.findUnique({
+        where: { emailInstitucional: criado.body.emailInstitucional },
+      });
+      const response = await request(app)
+        .put(`/usuarios/${usuario.id}`)
+        .set(admin.auth)
+        .send(overrides);
+      expect(response.status).toBe(400);
+    });
+
+    it.each([
+      { nome: '' },
+      { emailInstitucional: 'email-invalido' },
+      { senha: '123' },
+    ])('rejeita campo permitido inválido (400): %j', async (overrides) => {
+      const criado = await criarAdmin(admin.auth);
+      const usuario = await prisma.usuario.findUnique({
+        where: { emailInstitucional: criado.body.emailInstitucional },
+      });
+      const response = await request(app)
+        .put(`/usuarios/${usuario.id}`)
+        .set(admin.auth)
+        .send(overrides);
+      expect(response.status).toBe(400);
+    });
+
+    it('retorna 404 ao atualizar usuário que não é ADMIN', async () => {
+      const response = await request(app)
+        .put(`/usuarios/${aluno.user.id}`)
+        .set(admin.auth)
+        .send({ nome: 'Aluno Atualizado' });
+      expect(response.status).toBe(404);
+    });
+
+    it('retorna 409 ao atualizar e-mail duplicado', async () => {
+      const criado = await criarAdmin(admin.auth);
+      const usuario = await prisma.usuario.findUnique({
+        where: { emailInstitucional: criado.body.emailInstitucional },
+      });
+      const response = await request(app)
+        .put(`/usuarios/${usuario.id}`)
+        .set(admin.auth)
+        .send({ emailInstitucional: admin.user.emailInstitucional });
+      expect(response.status).toBe(409);
+    });
+
+    it.each(['abc', '0', '-1', '1.5'])('retorna 400 para ID inválido: %s', async (id) => {
+      const response = await request(app)
+        .put(`/usuarios/${id}`)
+        .set(admin.auth)
+        .send({ nome: 'Nome' });
+      expect(response.status).toBe(400);
+    });
+});
+
+describe('DELETE /usuarios/:id (admin)', () => {
+    it('remove um usuário ADMIN', async () => {
+      const criado = await criarAdmin(admin.auth);
+      const usuario = await prisma.usuario.findUnique({
+        where: { emailInstitucional: criado.body.emailInstitucional },
+      });
+      const response = await request(app)
+        .delete(`/usuarios/${usuario.id}`)
+        .set(admin.auth);
+      expect(response.status).toBe(200);
+      expect(await prisma.usuario.findUnique({ where: { id: usuario.id } })).toBeNull();
+    });
+
+    it('retorna 404 ao apagar usuário que não é ADMIN', async () => {
+      const response = await request(app)
+        .delete(`/usuarios/${aluno.user.id}`)
+        .set(admin.auth);
+      expect(response.status).toBe(404);
+    });
+
+    it('retorna 409 ao tentar apagar a própria conta', async () => {
+      const response = await request(app)
+        .delete(`/usuarios/${admin.user.id}`)
+        .set(admin.auth);
+      expect(response.status).toBe(409);
+    });
+
+    it.each(['abc', '0', '-1', '1.5'])('retorna 400 para ID inválido: %s', async (id) => {
+      const response = await request(app)
+        .delete(`/usuarios/${id}`)
+        .set(admin.auth);
+      expect(response.status).toBe(400);
+  });
+});
+
 // Rotas que só o admin pode usar: [método, caminho]
 const rotasDeAdmin = [
   ['get', '/usuarios'],
