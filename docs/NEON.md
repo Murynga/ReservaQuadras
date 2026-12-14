@@ -41,11 +41,13 @@ Repita para a branch `teste` e guarde em variáveis separadas (serão usadas na 
 DATABASE_URL="postgresql://...-pooler.../neondb?sslmode=require"
 DIRECT_URL="postgresql://.../neondb?sslmode=require"
 
-DATABASE_URL_TEST="postgresql://...-pooler.../neondb?sslmode=require"   # branch teste
-DIRECT_URL_TEST="postgresql://.../neondb?sslmode=require"               # branch teste
+TEST_DATABASE_URL="postgresql://...-pooler.../neondb?sslmode=require"
+TEST_DIRECT_URL="postgresql://.../neondb?sslmode=require"
 ```
 
-Nunca coloque essas strings no Git. O `.env` já está no `.gitignore`; só o `.env.example` (sem valores reais) vai para o repositório.
+Nunca coloque essas strings no Git. O `.env` e o `.env.test` já estão no `.gitignore`; só o `.env.example` e o `.env.test.example` (sem valores reais) vão para o repositório.
+
+O ambiente local usa `DATABASE_URL` e `DIRECT_URL`. Os testes usam exclusivamente `TEST_DATABASE_URL` e `TEST_DIRECT_URL`, que devem apontar para uma branch Neon dedicada ao ambiente de testes.
 
 ## 4. Aplicar o schema em cada branch
 
@@ -55,11 +57,11 @@ Depois de `npm install`:
 # branch production
 npx prisma migrate dev --name init
 
-# branch teste (aponta as variáveis para a branch de testes só neste comando)
-DATABASE_URL="$DATABASE_URL_TEST" DIRECT_URL="$DIRECT_URL_TEST" npx prisma migrate deploy
+# branch teste
+npm run prisma:deploy:test
 ```
 
-Nos testes (issue 14), o setup do Vitest deve trocar `process.env.DATABASE_URL` por `DATABASE_URL_TEST` antes de criar o `PrismaClient`, para nunca rodar teste na branch principal.
+O script `scripts/migrate-test.js` carrega `.env.test`, exige `TEST_DATABASE_URL` e `TEST_DIRECT_URL` e executa `prisma migrate deploy` com elas mapeadas para `DATABASE_URL` e `DIRECT_URL`. Assim, o mesmo comando não usa acidentalmente a configuração do banco principal.
 
 ## 5. Adicionar os colegas
 

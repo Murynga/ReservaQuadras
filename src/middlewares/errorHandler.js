@@ -9,6 +9,9 @@ import { AppError } from "../errors/AppError.js";
  * @param {import("express").NextFunction} _next
  */
 export default function errorHandler(err, _req, res, _next) {
+  void _req;
+  void _next;
+
   if (err instanceof AppError) {
     return res.status(err.statusCode).json({
       success: false,

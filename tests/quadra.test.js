@@ -192,7 +192,8 @@ describe('POST /quadras', () => {
   });
 
   it('400 sem o nome', async () => {
-    const { nome, ...semNome } = camposQuadra();
+    const semNome = { ...camposQuadra() };
+    delete semNome.nome;
     const response = await postQuadra(admin.auth, semNome);
     expect(response.status).toBe(400);
   });
