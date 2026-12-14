@@ -1,6 +1,6 @@
 import { Router } from 'express';
 
-import * as reservaController from '../controllers/reserva.controller.js';
+import * as reservaController from '../controllers/reservController.js';
 import { authenticate, authorize } from '../middlewares/auth.middleware.js';
 import { validate } from '../middlewares/validate.middleware.js';
 import { createReservaSchema, updateReservaSchema } from '../validators/reserva.validator.js';
@@ -14,7 +14,7 @@ router.post('/', authorize('ALUNO'), validate(createReservaSchema), reservaContr
 router.get('/minhas', authorize('ALUNO'), reservaController.listMinhas);
 
 // Admin: ver/gerenciar todas as reservas
-router.get('/', authorize('ADMIN'), reservaController.listAll);
+router.get('/', authorize('ADMIN'), reservaController.getAll);
 router.put('/:id', authorize('ADMIN'), validate(updateReservaSchema), reservaController.update);
 
 // Aluno (dono da reserva) ou admin: detalhe e cancelamento.
