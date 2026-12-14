@@ -1,0 +1,14 @@
+info:
+  name: Listar quadras
+  type: http
+  seq: 1
+
+http:
+  method: GET
+  url: "{{baseUrl}}/quadras"
+  headers:
+    - name: Authorization
+      value: Bearer {{adminToken}}
+
+settings:
+  encodeUrl: true

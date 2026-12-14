@@ -1,0 +1,14 @@
+info:
+  name: Listar usuários
+  type: http
+  seq: 1
+
+http:
+  method: GET
+  url: "{{baseUrl}}/usuarios"
+  headers:
+    - name: Authorization
+      value: Bearer {{adminToken}}
+
+settings:
+  encodeUrl: true

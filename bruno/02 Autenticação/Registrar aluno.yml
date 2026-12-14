@@ -1,0 +1,35 @@
+info:
+  name: Registrar aluno
+  type: http
+  seq: 1
+
+http:
+  method: POST
+  url: "{{baseUrl}}/auth/register"
+  body:
+    type: json
+    data: |-
+      {
+        "nome": "Aluno Bruno {{runId}}",
+        "emailInstitucional": "{{studentEmail}}",
+        "senha": "{{studentPassword}}",
+        "curso": "Sistemas de Informação",
+        "numMatricula": "mat-{{runId}}"
+      }
+
+runtime:
+  scripts:
+    - type: before-request
+      code: |-
+        const runId = `${Date.now()}-${Math.random().toString(16).slice(2)}`;
+        bru.setVar("runId", runId);
+        bru.setVar("studentEmail", `aluno-${runId}@exemplo.com`);
+        bru.setVar("studentPassword", "SenhaTeste123!");
+    - type: after-response
+      code: |-
+        if (res.status === 201) {
+          bru.setVar("studentId", String(res.body.data.id));
+        }
+
+settings:
+  encodeUrl: true

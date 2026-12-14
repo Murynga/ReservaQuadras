@@ -1,0 +1,20 @@
+info:
+  name: Atualizar quadra
+  type: http
+  seq: 4
+
+http:
+  method: PUT
+  url: "{{baseUrl}}/quadras/{{courtId}}"
+  headers:
+    - name: Authorization
+      value: Bearer {{adminToken}}
+  body:
+    type: json
+    data: |-
+      {
+        "descricao": "Quadra atualizada pela coleção Bruno"
+      }
+
+settings:
+  encodeUrl: true

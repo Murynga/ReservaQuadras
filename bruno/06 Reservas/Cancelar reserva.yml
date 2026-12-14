@@ -1,0 +1,14 @@
+info:
+  name: Cancelar reserva
+  type: http
+  seq: 6
+
+http:
+  method: PATCH
+  url: "{{baseUrl}}/reservas/{{reservationId}}/cancelar"
+  headers:
+    - name: Authorization
+      value: Bearer {{studentToken}}
+
+settings:
+  encodeUrl: true
