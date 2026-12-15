@@ -3,8 +3,6 @@ import app from './app.js';
 import prisma from './prisma.js';
 
 const port = process.env.PORT ?? 3000;
-app.listen(port, () => console.log(`API em http://localhost:${port}`));
-
 const server = app.listen(port, () => {
   console.log("Servidor rodando na porta " + port);
   console.log("Health check: http://localhost:" + port + "/health");
