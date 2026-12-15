@@ -398,7 +398,7 @@ As suites existentes cobrem autenticação, autorização, usuários, alunos, qu
 
 O workflow [`.github/workflows/ci.yml`](./.github/workflows/ci.yml) é executado em pull requests direcionados à `main` e em pushes para `main`. Ele testa Node.js 22 e 24 com PostgreSQL 16 temporário, instala dependências com `npm ci`, gera o Prisma Client, aplica migrações e executa ESLint, verificação de sintaxe, TypeScript e a suíte Vitest.
 
-O provedor de deploy informado para o projeto é a Vercel, mas a configuração ainda não está no repositório: não há `vercel.json`, script `vercel-build` nem URL pública documentada. Portanto, o CI atual valida o código, mas não publica a aplicação. Antes do primeiro deploy:
+O provedor de deploy informado para o projeto é a Vercel. O script `vercel-build` executa `npm run prisma:generate` para gerar o Prisma Client durante o build. Ainda não há `vercel.json`, configuração completa do deploy nem URL pública documentada; o CI também não publica a aplicação. Antes do primeiro deploy:
 
 1. Defina e versione a configuração de build e execução compatível com Vercel para esta API Express.
 2. Configure no projeto Vercel as variáveis de produção, incluindo `DATABASE_URL`, `DIRECT_URL`, `JWT_SECRET`, `JWT_EXPIRES_IN`, `BCRYPT_SALT_ROUNDS`, `CORS_ORIGINS` e, se necessário, `UPLOADCARE_PUBLIC_KEY`.
@@ -469,8 +469,3 @@ Este projeto está sob a licença MIT. Consulte [LICENSE](./LICENSE).
 - Walisson Fernandes Dias
 
 Repositório: [Murynga/ReservaQuadras](https://github.com/Murynga/ReservaQuadras). Não há um canal de contato individual definido neste projeto.
-
-## Pontos que precisam de confirmação
-
-- Qual procedimento seguro será adotado para provisionar a primeira conta ADMIN?
-- Qual será a URL pública da API na Vercel?
