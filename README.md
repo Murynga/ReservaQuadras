@@ -469,8 +469,3 @@ Este projeto está sob a licença MIT. Consulte [LICENSE](./LICENSE).
 - Walisson Fernandes Dias
 
 Repositório: [Murynga/ReservaQuadras](https://github.com/Murynga/ReservaQuadras). Não há um canal de contato individual definido neste projeto.
-
-## Pontos que precisam de confirmação
-
-- Qual procedimento seguro será adotado para provisionar a primeira conta ADMIN?
-- Qual será a URL pública da API na Vercel?
